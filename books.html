@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header>
+    <img class="logo" src="assets/pgp-logo.webp" alt="PGP Logo">
+  </header>
+  <main>
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Search books...">
+    </div>
+    <div class="books-list" id="booksList"></div>
+    <p id="noResults" style="text-align:center;display:none;color:red;font-weight:bold;margin-top:15px;">
+      No records found.
+    </p>
+  </main>
+  <footer>
+    <div class="right">Created by B.Sc CS Batch 2023-2026 SELVAMURUGAN S</div>
+    © 2025 PGP College of Arts and Science. All Rights Reserved.
+  </footer>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const dept = params.get("dept");
+    const booksList = document.getElementById("booksList");
+    const noResults = document.getElementById("noResults");
+    const searchInput = document.getElementById("searchInput");
+
+    fetch("assets/books.json")
+      .then(res => res.json())
+      .then(data => {
+        const books = data[dept] || [];
+        displayBooks(books);
+        searchInput.addEventListener("input", () => {
+          const term = searchInput.value.toLowerCase();
+          const filtered = books.filter(b => b.title.toLowerCase().includes(term));
+          displayBooks(filtered);
+        });
+      });
+
+    function displayBooks(books) {
+      booksList.innerHTML = "";
+      if (books.length === 0) {
+        noResults.style.display = "block";
+        return;
+      }
+      noResults.style.display = "none";
+      books.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML = `<h3>${book.title}</h3><p><strong>Author:</strong> ${book.author}</p>`;
+        booksList.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
